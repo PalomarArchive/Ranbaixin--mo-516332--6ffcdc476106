@@ -6,7 +6,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.NormNum
-import DivisorCount
+public import DivisorCount
 import SmallCoordinate
 
 public section
@@ -16,7 +16,7 @@ namespace Mo516332
 open Finset
 open scoped BigOperators
 
-private theorem solutions_card (n m : ℕ) :
+theorem solutions_card (n m : ℕ) :
     (solutions n m).card =
       Nat.card {xy : ℤ × ℤ //
         0 ≤ xy.1 ∧ 0 ≤ xy.2 ∧ (n : ℤ) ^ 2 - 4 * xy.2 * (xy.2 + m) = xy.1 ^ 2} := by

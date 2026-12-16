@@ -1,105 +1,123 @@
 version: "v0.4"
 project:
-  name: "Exceptional heights in a divisor identity"
+  name: "Exact Exceptional-Height Counts at the One-Tenth Cutoff in a Divisor Identity"
   description: >-
-    We resolve MathOverflow 516332 and count the heights where its divisor
-    equality fails. An exact discrepancy formula holds at every height under
-    the no-common-inert-prime hypothesis. Under the original hypotheses on m,
-    the number of distinct failures above a cutoff is estimated by finite
-    quadratic families with an explicit bound on repeated heights. The
-    mathematical note derives an asymptotic in the quadratic range using a
-    separate modular overlap argument.
-  authors:
-    - "Ranbaixin"
+    Let b(n,m) count the nonnegative integer solutions (x,y) of
+    n²−4y(y+m)=x², as in MathOverflow 516332. For m>1 whose prime divisors
+    are all 1 modulo 4 and k=ceil(m²/10), let F count the distinct heights
+    n≥k at which τ(n²+m²)≠2b(n,m). Lean proves that the failures are the
+    union of two explicit offset families A₁ and A₂ and the distinct square
+    height (m²−1)/2, so F=1+|A₁∪A₂|. It gives exact integer-square-root
+    counts for the families and the overlap bound |A₁∩A₂|≤τ(2(m²+8)).
+    With c=(√(3/5)+√(1/5))/2, it proves |F−cm|≤7+τ(2(m²+8)) and
+    F=cm+O_ε(m^ε) for every ε>0, uniformly over admissible m, including
+    composites. The separate boundary result is F=0 at m=1. The earlier
+    entry derives the asymptotic on paper. This formalization verifies
+    the exact classification and the quantitative asymptotic at the fixed cutoff.
+  authors: ["Ranbaixin"]
+  responsible_maintainers: ["Ranbaixin"]
   license: "Apache-2.0"
-  responsible_maintainers:
-    - "Ranbaixin"
 classification:
   arxiv: ["math.NT"]
-  msc2020: ["11A25", "11E25", "11H06"]
+  msc2020: ["11A25", "11E25"]
 sources:
   - title: "Exceptional heights in the divisor identity from MathOverflow 516332"
-    type: "original-proof"
-    relationship: "other"
-    note: "The accompanying research note derives the exact discrepancy, quantitative exceptional-height estimate, and asymptotic."
+    type: "other"
+    relationship: "adapts"
+    authors: ["Ranbaixin"]
+    location: "https://github.com/Ranbaixin/mo-516332/blob/e54e2b3fd69b2e589341c1750a662424e536644a/exceptional-heights.md"
+    note: "Equations (1) and (3) give the pointwise discrepancy and the earlier paper asymptotic. The one-tenth development uses the exact geometry of two offset families and sharpens the overlap estimate."
   - title: "Number of divisors of n²+m² from number of solutions to n²−4y(y+m)=x²"
-    type: "web post"
-    relationship: "other"
+    type: "web discussion"
+    relationship: "background"
     location: "https://mathoverflow.net/questions/516332/number-of-divisors-of-n2-m2-from-number-of-solutions-to-n2-4yym-x2"
     contributors:
       - name: "user600777"
         role: "problem proposer"
-    note: "Source of the original conjecture."
+    note: "Source of the original integer-pair count and upper-range conjecture."
   - title: "MathOverflow answer 516333"
-    type: "web post"
+    type: "web discussion"
     relationship: "background"
     location: "https://mathoverflow.net/questions/516332/number-of-divisors-of-n2-m2-from-number-of-solutions-to-n2-4yym-x2/516333"
     contributors:
       - name: "that is"
         role: "author of the completing-the-square suggestion"
-    note: "Suggests completing the square and using Gaussian integer factorization."
-  - title: "The number of representations of a number by various forms"
-    type: "article"
+    note: "Suggests the Gaussian-integer transformation used by the earlier proof."
+  - title: "Divisor Function, equation (53)"
+    type: "other"
     relationship: "background"
-    authors: ["Michael D. Hirschhorn"]
-    location: "https://web.maths.unsw.edu.au/~mikeh/webpapers/paper122.pdf"
-    note: "Records Jacobi's classical signed two-square count. The Lean proof derives the needed norm-fiber count."
-  - title: "Über die Gitterpunkte auf konvexen Kurven"
-    type: "article"
-    relationship: "background"
-    authors: ["Vojtěch Jarník"]
-    location: "https://dml.cz/dmlcz/500690"
-    note: "Classical convex lattice-point bounds. The development proves the determinant estimate for the specific hyperbolas of the family intersections."
-related_formalizations: []
+    location: "https://mathworld.wolfram.com/DivisorFunction.html"
+    note: "Reports the earlier pointwise discrepancy identity."
+related_formalizations:
+  - id: "PALOMAR-2026-12-12-000049"
+    relationship: "builds-on"
+    location: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-12-000049&version=1"
+    note: "Version 1, source commit e54e2b3fd69b2e589341c1750a662424e536644a. Provides the exact discrepancy and finite estimates that this fixed-cutoff result builds on."
 status:
-  scope: >-
-    The four selected declarations prove the original statement, its weakening,
-    the exact all-height discrepancy and the finite estimate for distinct
-    failures. The modular uniqueness lemma is also checked by Lean. The
-    square-root residue count and the real asymptotic are proved in the
-    accompanying mathematical note.
+  scope: "The nine compared theorems cover the one-tenth cutoff, including the separate m=1 case."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
 automation:
   methods:
     - method: "agent"
-      models: ["OpenAI GPT-6 family"]
       framework: "OpenAI Codex"
-      tool_setup: "Lean 4, Mathlib, independent leanchecker replay, Comparator, and exact arithmetic checks"
-      cost:
-        spend_usd: "not tracked"
-        hardware: "local x86-64 Linux server"
-      prompting_notes: "Directed novelty review, mathematical derivation, Lean proof, and exact local verification."
-  spend_usd: "not tracked"
-  notes: "Codex developed the derivation, Lean proofs, and verification tooling under the maintainer's direction. The exact served model variant was not recorded."
+      models: ["gpt-6.3-astra", "gpt-6.2-sol"]
+      tool_setup: "Lean 4, pinned Mathlib, LeanChecker, Comparator, and exact integer regressions"
+  notes: >-
+    gpt-6.3-astra developed the mathematical derivation and Lean implementation
+    for the one-tenth result. gpt-6.2-sol performed independent replay, regression
+    checks, the exact statement adapter, and release packaging. The model roles
+    are based on the recorded runtime model names.
 fidelity:
-  divergences: "The original integer-pair statement is preserved. Three separate declarations specify the weakened hypothesis, discrepancy and finite count of distinct failures."
+  divergences: >-
+    The original nonnegative integer-pair count is used without modification.
+    The selected result studies distinct failures from ceil(m²/10) onwards
+    under the original prime-factor restriction. The general cutoff asymptotic
+    is outside the compared claims.
 review:
-  status: "self-assessed"
-  reviewers: []
-  notes: "The original statement was checked against the source. Independent Lean replay and Comparator cover the submitted proof. Human peer review has not occurred."
+  status: "agent-reviewed"
+  reviewers: ["OpenAI Codex (gpt-6.2-sol)"]
+  notes: >-
+    An independent replay checks the fixed-cutoff development and compares
+    the release declarations with the independent Challenge. The review
+    uses the pinned Lean toolchain and exact integer regressions.
 alignment:
-  namespace: "Mo516332"
+  namespace: "Mo516332.OneTenth"
   statements:
-    - source: "MathOverflow 516332"
-      lean: "Mo516332.original_integer_pairs"
-      module: "Solution"
+    - source: "The offset family in exact-tenth.md"
+      lean: "Mo516332.OneTenth.mem_offset_family"
+      module: "TenthSolution"
       status: "proved"
-      note: "Counts all nonnegative integer solutions."
-    - source: "The no-common-prime extension in this development"
-      lean: "Mo516332.integer_pairs_of_no_common_inert"
-      module: "Solution"
+    - source: "The failure set in exact-tenth.md"
+      lean: "Mo516332.OneTenth.exceptional_height_iff"
+      module: "TenthSolution"
       status: "proved"
-      note: "Assumes a positive odd m and no common inert prime."
-    - source: "Equation (1) in exceptional-heights.md"
-      lean: "Mo516332.integer_pairs_with_omissions"
-      module: "Solution"
+    - source: "The number of distinct failure heights in exact-tenth.md"
+      lean: "Mo516332.OneTenth.exact_count"
+      module: "TenthSolution"
       status: "proved"
-      note: "Uses natural-number equality with the axis term on the divisor side. Covers every height."
-    - source: "Equation (2) in exceptional-heights.md"
-      lean: "Mo516332.exceptional_height_count"
-      module: "Solution"
+    - source: "The additive inclusion-exclusion formula in exact-tenth.md"
+      lean: "Mo516332.OneTenth.inclusion_exclusion"
+      module: "TenthSolution"
       status: "proved"
-      note: "Bounds the count of distinct failure heights by the family sum and explicit errors."
-acknowledgements: "Mathlib and Lean; user600777 for the original question; that is for the completing-the-square suggestion; Codex for the derivation and formalization."
+    - source: "The square-root family count in exact-tenth.md"
+      lean: "Mo516332.OneTenth.family_card"
+      module: "TenthSolution"
+      status: "proved"
+    - source: "The divisor bound for overlaps in exact-tenth.md"
+      lean: "Mo516332.OneTenth.overlap_bound"
+      module: "TenthSolution"
+      status: "proved"
+    - source: "The explicit error in exact-tenth.md"
+      lean: "Mo516332.OneTenth.explicit_error_bound"
+      module: "TenthSolution"
+      status: "proved"
+    - source: "The uniform fixed-cutoff asymptotic in exact-tenth.md"
+      lean: "Mo516332.OneTenth.subpower_error"
+      module: "TenthSolution"
+      status: "proved"
+    - source: "The separate m=1 case in exact-tenth.md"
+      lean: "Mo516332.OneTenth.count_at_one"
+      module: "TenthSolution"
+      status: "proved"

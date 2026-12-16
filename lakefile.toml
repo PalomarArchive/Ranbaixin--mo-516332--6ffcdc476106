@@ -1,6 +1,6 @@
 name = "Mo516332"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Solution"]
+defaultTargets = ["Challenge", "TenthSolution"]
 
 [[require]]
 name = "mathlib"
@@ -30,4 +30,24 @@ moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoI
 [[lean_lib]]
 name = "SmallCoordinate"
 roots = ["SmallCoordinate"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+
+[[lean_lib]]
+name = "Tenth"
+roots = ["Tenth"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+
+[[lean_lib]]
+name = "TenthOverlap"
+roots = ["TenthOverlap"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+
+[[lean_lib]]
+name = "TenthEstimate"
+roots = ["TenthEstimate"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+
+[[lean_lib]]
+name = "TenthSolution"
+roots = ["TenthSolution"]
 moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]

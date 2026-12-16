@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "TenthSolution",
+  "theorem_names": [
+    "Mo516332.OneTenth.mem_offset_family",
+    "Mo516332.OneTenth.exceptional_height_iff",
+    "Mo516332.OneTenth.exact_count",
+    "Mo516332.OneTenth.inclusion_exclusion",
+    "Mo516332.OneTenth.family_card",
+    "Mo516332.OneTenth.overlap_bound",
+    "Mo516332.OneTenth.explicit_error_bound",
+    "Mo516332.OneTenth.subpower_error",
+    "Mo516332.OneTenth.count_at_one"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

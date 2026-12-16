@@ -1,19 +1,22 @@
-# Exceptional heights in a divisor identity
+# Exact Exceptional-Height Counts at the One-Tenth Cutoff in a Divisor Identity
 
-MathOverflow 516332 asks whether the number of positive divisors of \(n^2+m^2\) is twice the number of nonnegative integer solutions to \(n^2-4y(y+m)=x^2\), when \(n>\lfloor m^2/2\rfloor\) and every prime divisor of \(m\) is \(1\bmod4\). The question is true. In that range it suffices for \(m\) to be a positive odd integer and for \(m,n\) to share no prime \(3\bmod4\). [MathOverflow question](https://mathoverflow.net/questions/516332/number-of-divisors-of-n2-m2-from-number-of-solutions-to-n2-4yym-x2) · [Proof of the original range](proof.md)
+Let \(b(n,m)\) count the nonnegative integer pairs \((x,y)\) satisfying \(n^2-4y(y+m)=x^2\), and let \(\tau\) count positive divisors. For \(m>1\) with every prime divisor congruent to \(1\bmod4\), this entry counts distinct heights \(n\ge k=\lceil m^2/10\rceil\) where \(\tau(n^2+m^2)\ne2b(n,m)\). [MathOverflow 516332](https://mathoverflow.net/questions/516332/number-of-divisors-of-n2-m2-from-number-of-solutions-to-n2-4yym-x2)
 
-The development quantifies failures below that range. The exact discrepancy adds a term for each omitted odd coordinate and a correction at square norms. Above a cutoff \(k\), the omitted representations fall into finitely many quadratic families. A determinant bound on intersections controls the difference between the sum of family sizes and the number of distinct failure heights. The research note gives a sharper modular overlap bound, and derives the leading term with error \(O_{\lambda,\varepsilon}(m^\varepsilon)\) for heights \(n\ge\lceil\lambda m^2\rceil\). [Exceptional heights and proof](exceptional-heights.md)
+For a positive integer offset \(a\), let \(A_a\) consist of the heights \(n\ge k\) for which \(4a(n+a)+v^2=m^2\) for some odd integer \(0<v<m\). The failure set is exactly \(A_1\cup A_2\) together with the square height \((m^2-1)/2\), above both families. The distinct-height count is \(F=1+|A_1\cup A_2|\), equivalently \(F+|A_1\cap A_2|=1+|A_1|+|A_2|\). For \(a=1,2\), the family size is the number of positive odd integers up to \(\lfloor\sqrt{\max(0,m^2-4a(k+a))}\rfloor\). The family count and the overlap bound \(|A_1\cap A_2|\le\tau(2(m^2+8))\) hold for every positive odd \(m\). At \(m=1\) the same cutoff gives zero failures.
 
-`Challenge.lean` states the two original-range results, the exact discrepancy and the finite estimate for distinct failure heights. `Solution.lean` proves all four using `DivisorCount.lean`, `SmallCoordinate.lean` and `Conic.lean`. Lean also checks the cross-multiplied modular uniqueness lemma. The note proves the remaining analytic and congruence-counting steps of the asymptotic.
+With \(c=(\sqrt{3/5}+\sqrt{1/5})/2\), the bound \(|F-cm|\le 7+\tau(2(m^2+8))\) holds. For each real \(\varepsilon>0\) the error is bounded by \(C_\varepsilon m^\varepsilon\) uniformly over all admissible \(m>1\), including composites. The proof injects the overlap heights into the divisors of \(2(m^2+8)\) and applies a uniform divisor estimate. [Fixed-cutoff proof](exact-tenth.md)
 
-With Lean 4.35.0 and the pinned Mathlib cache available, build and replay the modules.
+## Relation to earlier work
+
+The prior result verifies the original upper range, the pointwise discrepancy identity and a finite estimate for a general integer cutoff. Its accompanying note already derives a quadratic-cutoff asymptotic on paper. This formalization adapts that argument, proves the exact one-tenth classification and count, and checks the quantitative one-tenth asymptotic in Lean. Equation (53) of MathWorld's *Divisor Function* gives the earlier pointwise discrepancy. [Palomar PALOMAR-2026-12-12-000049 v1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-12-000049&version=1) · [Pinned v1 note](https://github.com/Ranbaixin/mo-516332/blob/e54e2b3fd69b2e589341c1750a662424e536644a/exceptional-heights.md) · [MathWorld](https://mathworld.wolfram.com/DivisorFunction.html)
+
+## Lean project
+
+`Challenge.lean` states the nine claims with only Mathlib imports. `TenthSolution.lean` implements the same declarations using the frozen one-tenth development. `Solution.lean` carries the earlier prerequisite results used by that development. The single root configuration `comparator-exact-tenth.json` selects the one-tenth declarations. Lean 4.35.0 and the dependencies are pinned by `lean-toolchain` and `lake-manifest.json`.
 
 ~~~sh
-lake build
-lake env leanchecker Conic
-lake env leanchecker SmallCoordinate
-lake env leanchecker DivisorCount
-lake env leanchecker Solution
+lake build TenthSolution Challenge
+lake comparator --config=comparator-exact-tenth.json --paranoid
 ~~~
 
-The Challenge declarations provide the statement inputs to Comparator. Ranbaixin maintains the project. OpenAI Codex from the GPT-6 family developed the mathematical derivation, Lean formalization, and verification. The structured metadata records sources, roles, and scope. [Formalization metadata](formalization.yaml)
+Ranbaixin is the author and responsible maintainer. OpenAI Codex with `gpt-6.3-astra` developed the one-tenth derivation and Lean proofs. `gpt-6.2-sol` performed independent replay, integer regressions, the statement adapter, and release packaging. The formalization is agent-reviewed and awaits editorial evaluation. [Structured metadata](formalization.yaml) · [Apache-2.0](LICENSE)

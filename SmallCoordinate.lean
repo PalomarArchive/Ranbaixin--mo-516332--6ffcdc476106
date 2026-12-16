@@ -52,7 +52,7 @@ theorem mem_deficientHeights {n m k : ℕ} :
       nlinarith only [hu, he, Nat.zero_le (v ^ 2)]
     exact ⟨hn, hk, v, hm, ho, u, Nat.lt_succ_of_le (first_coordinate_le he), he⟩
 
-private theorem mem_offsetHeights {n m k a : ℕ} (ha : 0 < a) :
+theorem mem_offsetHeights {n m k a : ℕ} (ha : 0 < a) :
     n ∈ offsetHeights m k a ↔ k ≤ n ∧
       ∃ v < m, v % 2 = 1 ∧ 4 * a * (n + a) + v ^ 2 = m ^ 2 := by
   simp only [offsetHeights, mem_filter, mem_range]
@@ -108,7 +108,7 @@ theorem deficientHeights_eq_biUnion (m k B : ℕ) (hm : m % 2 = 1)
     obtain ⟨hkn, v, hv, hvo, hw⟩ := (mem_offsetHeights (mem_Icc.mp hA).1).mp hf
     exact ⟨hkn, n + 2 * a, v, hv, hvo, by nlinarith only [hw]⟩
 
-private theorem offset_factor {m v t : ℕ} (h : v + 2 * t = m) :
+theorem offset_factor {m v t : ℕ} (h : v + 2 * t = m) :
     4 * (t * (m - t)) + v ^ 2 = m ^ 2 := by
   have ht : m - t = v + t := by omega
   rw [ht, ← h]
@@ -300,9 +300,9 @@ def squareHeights (m k : ℕ) : Finset ℕ :=
   (range (m ^ 2 + 1)).filter fun n =>
     k ≤ n ∧ (n ^ 2 + m ^ 2).sqrt ^ 2 = n ^ 2 + m ^ 2
 
-private def squareGap (m n : ℕ) : ℕ := (n ^ 2 + m ^ 2).sqrt - n
+def squareGap (m n : ℕ) : ℕ := (n ^ 2 + m ^ 2).sqrt - n
 
-private theorem square_gap_mul {m n : ℕ} (hm : 0 < m)
+theorem square_gap_mul {m n : ℕ} (hm : 0 < m)
     (he : (n ^ 2 + m ^ 2).sqrt ^ 2 = n ^ 2 + m ^ 2) :
     0 < squareGap m n ∧ squareGap m n * (2 * n + squareGap m n) = m ^ 2 := by
   let q := (n ^ 2 + m ^ 2).sqrt
