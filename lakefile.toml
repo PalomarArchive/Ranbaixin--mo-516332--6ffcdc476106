@@ -51,3 +51,13 @@ moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoI
 name = "TenthSolution"
 roots = ["TenthSolution"]
 moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+
+[[lean_lib]]
+name = "LocalFactor"
+roots = ["LocalFactor"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+
+[[lean_lib]]
+name = "ResidueCRT"
+roots = ["ResidueCRT"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
