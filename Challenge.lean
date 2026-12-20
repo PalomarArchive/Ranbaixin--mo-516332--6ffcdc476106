@@ -1,104 +1,144 @@
 module
 
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Sqrt
 public import Mathlib.Data.Finset.Range
+public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
-# Exact exceptional-height counts at the one-tenth cutoff
+# Arbitrary positive cutoffs in the divisor identity of MathOverflow 516332
 
-The original question asks about heights above `⌊m²/2⌋`. These statements
-concern all heights starting at `⌈m²/10⌉`. The two offset families collect
-heights with an omitted positive odd coordinate in a sum-of-two-squares
-representation. The unique square height for admissible `m > 1` is
-`⌊m²/2⌋ = (m²−1)/2` and is above both families. The intersection bound
-accounts for heights represented in both families.
-
-The registered v1 result supplies the exact discrepancy at a given height.
-Its mathematical note already derives an asymptotic on paper. This entry
-formalizes the exact count and the quantitative asymptotic for the fixed
-one-tenth cutoff, with the same leading coefficient for primes and composites.
+The statements define the original nonnegative integer-pair count directly.
+The weighted sum permits the main coefficient to depend on m. All declarations
+in this module are specifications for Comparator. The proof module imports
+no part of this file.
 -/
 
 @[expose] public section
-
-namespace Mo516332.OneTenth
-
+namespace Mo516332.General
 open Finset
 
-/-- The ceiling of `m² / 10`, with division in the natural numbers. -/
-def cutoff (m : ℕ) : ℕ := (m ^ 2 + 9) / 10
+/-- Number of integers in the half-open interval starting at u with an accepted residue. -/
+def hits (a : ℕ) (S : Finset ℕ) (u l : ℕ) : ℕ :=
+  ((range l).filter fun i => (u + i) % a ∈ S).card
 
-def Admissible (m : ℕ) : Prop := ∀ p, p.Prime → p ∣ m → p % 4 = 1
+/-- The signed product condition also makes sense for representatives above m. -/
+def residues (m a : ℕ) : Finset ℕ :=
+  (range a).filter fun t => (a : ℤ) ∣ (t : ℤ) * ((m : ℤ) - t)
 
-/-- The count `b(n,m)` from MathOverflow 516332. -/
-noncomputable def solutionCount (n m : ℕ) : ℕ :=
+/-- Evaluate the local factors even when m and the offset have a common prime. -/
+def weight (m a : ℕ) : ℕ :=
+  ∏ p ∈ a.primeFactors, if a.factorization p ≤ 2 * m.factorization p
+    then p ^ (a.factorization p / 2) else 2 * p ^ m.factorization p
+
+def family (m k a : ℕ) : Finset ℕ :=
+  (range (m ^ 2 + 1)).filter fun n =>
+    k ≤ n ∧ ∃ v ∈ range m, v % 2 = 1 ∧ 4 * a * (n + a) + v ^ 2 = m ^ 2
+
+def spanLength (m k a : ℕ) : ℕ := ((m ^ 2 - 4 * a * (k + a)).sqrt + 1) / 2
+
+def start (m k a : ℕ) : ℕ := m / 2 + 1 - spanLength m k a
+
+noncomputable def cutoff (m : ℕ) (L : ℝ) : ℕ := ⌈L * (m : ℝ) ^ 2⌉₊
+
+noncomputable def offsetLimit (L : ℝ) : ℕ := ⌈1 / (4 * L)⌉₊ - 1
+
+noncomputable def squareLimit (L : ℝ) : ℕ := ⌈1 / (2 * L)⌉₊ - 1
+
+noncomputable def mainTerm (m a : ℕ) (L : ℝ) : ℝ :=
+  m * Real.sqrt (1 - 4 * (a : ℝ) * L) / 2 * ((weight m a : ℝ) / a)
+
+noncomputable def totalMain (m : ℕ) (L : ℝ) : ℝ :=
+  ∑ a ∈ Icc 1 (offsetLimit L), mainTerm m a L
+
+noncomputable def errors (B : ℕ) : ℝ := (B : ℝ) * (B + 3) / 2
+
+noncomputable def solutionsAt (n m : ℕ) : ℕ :=
   Nat.card {xy : ℤ × ℤ // 0 ≤ xy.1 ∧ 0 ≤ xy.2 ∧
     (n : ℤ) ^ 2 - 4 * xy.2 * (xy.2 + m) = xy.1 ^ 2}
 
-/-- The finite family with positive odd omitted coordinate and offset `a`. -/
-def offsetFamily (m a : ℕ) : Finset ℕ :=
-  (range (m ^ 2 + 1)).filter fun n =>
-    cutoff m ≤ n ∧ ∃ v ∈ range m, v % 2 = 1 ∧ 4 * a * (n + a) + v ^ 2 = m ^ 2
+noncomputable def failures (m : ℕ) (L : ℝ) : ℕ :=
+  Nat.card {n : ℕ // cutoff m L ≤ n ∧
+    (n ^ 2 + m ^ 2).divisors.card ≠ 2 * solutionsAt n m}
 
-/-- Count all distinct heights in the tail where the divisor identity fails. -/
-noncomputable def exceptionalCount (m : ℕ) : ℕ :=
-  Nat.card {n : ℕ // cutoff m ≤ n ∧
-    (n ^ 2 + m ^ 2).divisors.card ≠ 2 * solutionCount n m}
+/-- An effective constant for the cube of the distinct-count error. -/
+noncomputable def cubeConstant (L : ℝ) : ℝ :=
+  64 * ((offsetLimit L : ℝ) + 1) *
+    (errors (offsetLimit L) + squareLimit L + 2 * (offsetLimit L : ℝ) ^ 2) ^ 3
 
-noncomputable def coefficient : ℝ := (Real.sqrt (3 / 5) + Real.sqrt (1 / 5)) / 2
+/-- The common first four terms and the contribution from the fifth local factor. -/
+noncomputable def limitValue (L c : ℝ) : ℝ :=
+  (∑ a ∈ Icc 1 4, mainTerm 1 a L) + c * Real.sqrt (1 - 20 * L) / 10
 
-/-- The finite family is exactly the one defined by the quadratic equation. -/
-theorem mem_offset_family {m a n : ℕ} (ha : 0 < a) :
-    n ∈ offsetFamily m a ↔ cutoff m ≤ n ∧
-      ∃ v < m, v % 2 = 1 ∧ 4 * a * (n + a) + v ^ 2 = m ^ 2 := by
+noncomputable def normalized (m : ℕ) (L : ℝ) : ℝ := (failures m L : ℝ) / m
+
+theorem residue_count {m a : ℕ} (hm : 0 < m) (ha : 0 < a) :
+    (residues m a).card = weight m a := by
   sorry
 
-/-- Each failure is the square height or belongs to one of the two offset families. -/
-theorem exceptional_height_iff {m n : ℕ} (hm : 1 < m) (h : Admissible m) :
-    cutoff m ≤ n ∧ (n ^ 2 + m ^ 2).divisors.card ≠ 2 * solutionCount n m ↔
-      n = m ^ 2 / 2 ∨ n ∈ offsetFamily m 1 ∨ n ∈ offsetFamily m 2 := by
+theorem full_periods {a : ℕ} {S : Finset ℕ} (u l : ℕ)
+    (ha : 0 < a) (hS : S ⊆ range a) :
+    hits a S u l = l / a * S.card + hits a S u (l % a) := by
   sorry
 
-/-- The square height contributes one to the count of distinct failures. -/
-theorem exact_count {m : ℕ} (hm : 1 < m) (h : Admissible m) :
-    exceptionalCount m = 1 + (offsetFamily m 1 ∪ offsetFamily m 2).card := by
+theorem interval_error {a : ℕ} {S : Finset ℕ} (u l : ℕ)
+    (ha : 0 < a) (hS : S ⊆ range a) :
+    |(hits a S u l : ℝ) - l * ((S.card : ℝ) / a)| ≤
+      (S.card : ℝ) / a * ((a : ℝ) - S.card) := by
   sorry
 
-/-- Inclusion-exclusion in additive form, with no truncated subtraction. -/
-theorem inclusion_exclusion {m : ℕ} (hm : 1 < m) (h : Admissible m) :
-    exceptionalCount m + (offsetFamily m 1 ∩ offsetFamily m 2).card =
-      1 + (offsetFamily m 1).card + (offsetFamily m 2).card := by
+theorem family_interval {m a : ℕ} (k : ℕ) (hm : m % 2 = 1) (ha : 0 < a) :
+    (family m k a).card =
+      hits a (residues m a) (start m k a) (spanLength m k a) := by
   sorry
 
-/-- Each family is counted by the positive odd integers up to this square root. -/
-theorem family_card {m a : ℕ} (hm : m % 2 = 1) (ha : a = 1 ∨ a = 2) :
-    (offsetFamily m a).card = ((m ^ 2 - 4 * a * (cutoff m + a)).sqrt + 1) / 2 := by
+theorem family_exact {m a : ℕ} (k : ℕ) (hm : m % 2 = 1) (ha : 0 < a) :
+    (family m k a).card = spanLength m k a / a * weight m a +
+      hits a (residues m a) (start m k a) (spanLength m k a % a) := by
   sorry
 
-/-- Distinct overlap heights inject into the positive divisors of `2(m²+8)`. -/
-theorem overlap_bound {m : ℕ} (hm : m % 2 = 1) :
-    (offsetFamily m 1 ∩ offsetFamily m 2).card ≤ (2 * (m ^ 2 + 8)).divisors.card := by
+theorem length_error (m a : ℕ) {L : ℝ} (hL : 0 < L) :
+    |(spanLength m (cutoff m L) a : ℝ) -
+      (m : ℝ) * Real.sqrt (1 - 4 * (a : ℝ) * L) / 2| ≤ (a : ℝ) + 1 := by
   sorry
 
-/-- An explicit real error bound, with the overlap controlled by a divisor count. -/
-theorem explicit_error_bound {m : ℕ} (hm : 1 < m) (h : Admissible m) :
-    |(exceptionalCount m : ℝ) - coefficient * m| ≤
-      7 + ((2 * (m ^ 2 + 8)).divisors.card : ℝ) := by
+theorem family_error {m a : ℕ} {L : ℝ} (hm : m % 2 = 1) (ha : 0 < a) (hL : 0 < L) :
+    |((family m (cutoff m L) a).card : ℝ) - mainTerm m a L| ≤ (a : ℝ) + 1 := by
   sorry
 
-/-- The fixed-cutoff asymptotic as a uniform inequality for each real `ε > 0`. -/
-theorem subpower_error (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 1 < m → Admissible m →
-      |(exceptionalCount m : ℝ) - coefficient * m| ≤ C * (m : ℝ) ^ ε := by
+theorem family_sum_error {m : ℕ} {L : ℝ} (hm : m % 2 = 1) (hL : 0 < L) :
+    |(∑ a ∈ Icc 1 (offsetLimit L), ((family m (cutoff m L) a).card : ℝ)) -
+      totalMain m L| ≤ errors (offsetLimit L) := by
   sorry
 
-/-- The separate boundary value, at which the fixed cutoff is one. -/
-theorem count_at_one : exceptionalCount 1 = 0 := by
+theorem distinct_error {m h : ℕ} {L : ℝ} (hL : 0 < L)
+    (hp : ∀ p, p.Prime → p ∣ m → p % 4 = 1)
+    (hh : 0 < h) (hg : offsetLimit L * h ^ 3 < m) :
+    |(failures m L : ℝ) - totalMain m L| ≤
+      errors (offsetLimit L) + squareLimit L +
+        ((offsetLimit L ^ 2 * (2 * (m / h + 1)) : ℕ) : ℝ) := by
   sorry
 
-end Mo516332.OneTenth
+theorem distinct_cube {m : ℕ} {L : ℝ} (hL : 0 < L)
+    (hp : ∀ p, p.Prime → p ∣ m → p % 4 = 1) (hm : offsetLimit L + 1 < m) :
+    |(failures m L : ℝ) - totalMain m L| ^ 3 ≤ cubeConstant L * (m : ℝ) ^ 2 := by
+  sorry
 
+theorem relative_error {L ε : ℝ} (hL : 0 < L) (he : 0 < ε) :
+    ∃ M : ℕ, ∀ m : ℕ, M ≤ m → (∀ p, p.Prime → p ∣ m → p % 4 = 1) →
+      |(failures m L : ℝ) - totalMain m L| ≤ ε * m := by
+  sorry
+
+theorem two_limits {L : ℝ} (hl : 1 / 24 ≤ L) (hu : L < 1 / 20) :
+    0 < Real.sqrt (1 - 20 * L) / 10 ∧
+    limitValue L 2 - limitValue L 1 = Real.sqrt (1 - 20 * L) / 10 ∧
+    ∀ ε : ℝ, 0 < ε → ∃ J : ℕ, ∀ j : ℕ, J ≤ j →
+      |normalized (13 ^ j) L - limitValue L 2| ≤ ε ∧
+      |normalized (5 ^ j) L - limitValue L 1| ≤ ε := by
+  sorry
+
+end Mo516332.General
 end

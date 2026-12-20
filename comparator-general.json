@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mo516332.General.residue_count",
+    "Mo516332.General.full_periods",
+    "Mo516332.General.interval_error",
+    "Mo516332.General.family_interval",
+    "Mo516332.General.family_exact",
+    "Mo516332.General.length_error",
+    "Mo516332.General.family_error",
+    "Mo516332.General.family_sum_error",
+    "Mo516332.General.distinct_error",
+    "Mo516332.General.distinct_cube",
+    "Mo516332.General.relative_error",
+    "Mo516332.General.two_limits"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

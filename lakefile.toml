@@ -1,6 +1,6 @@
 name = "Mo516332"
 version = "0.1.0"
-defaultTargets = ["Challenge", "TenthSolution"]
+defaultTargets = ["Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -13,18 +13,13 @@ roots = ["Challenge"]
 moreLeanArgs = ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
 
 [[lean_lib]]
-name = "DivisorCount"
-roots = ["DivisorCount"]
-moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
-
-[[lean_lib]]
-name = "Solution"
-roots = ["Solution"]
-moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
-
-[[lean_lib]]
 name = "Conic"
 roots = ["Conic"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+
+[[lean_lib]]
+name = "DivisorCount"
+roots = ["DivisorCount"]
 moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
 
 [[lean_lib]]
@@ -33,23 +28,8 @@ roots = ["SmallCoordinate"]
 moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
 
 [[lean_lib]]
-name = "Tenth"
-roots = ["Tenth"]
-moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
-
-[[lean_lib]]
-name = "TenthOverlap"
-roots = ["TenthOverlap"]
-moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
-
-[[lean_lib]]
-name = "TenthEstimate"
-roots = ["TenthEstimate"]
-moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
-
-[[lean_lib]]
-name = "TenthSolution"
-roots = ["TenthSolution"]
+name = "BaseSolution"
+roots = ["BaseSolution"]
 moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
 
 [[lean_lib]]
@@ -60,4 +40,9 @@ moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoI
 [[lean_lib]]
 name = "ResidueCRT"
 roots = ["ResidueCRT"]
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
 moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]

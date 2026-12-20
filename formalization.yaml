@@ -1,19 +1,16 @@
 version: "v0.4"
 project:
-  name: "Exact Exceptional-Height Counts at the One-Tenth Cutoff in a Divisor Identity"
+  name: "Exceptional heights for every positive quadratic cutoff"
   description: >-
-    Let b(n,m) count the nonnegative integer solutions (x,y) of
-    n²−4y(y+m)=x², as in MathOverflow 516332. For m>1 whose prime divisors
-    are all 1 modulo 4 and k=ceil(m²/10), let F count the distinct heights
-    n≥k at which τ(n²+m²)≠2b(n,m). Lean proves that the failures are the
-    union of two explicit offset families A₁ and A₂ and the distinct square
-    height (m²−1)/2, so F=1+|A₁∪A₂|. It gives exact integer-square-root
-    counts for the families and the overlap bound |A₁∩A₂|≤τ(2(m²+8)).
-    With c=(√(3/5)+√(1/5))/2, it proves |F−cm|≤7+τ(2(m²+8)) and
-    F=cm+O_ε(m^ε) for every ε>0, uniformly over admissible m, including
-    composites. The separate boundary result is F=0 at m=1. The earlier
-    entry derives the asymptotic on paper. This formalization verifies
-    the exact classification and the quantitative asymptotic at the fixed cutoff.
+    Let F count the distinct integers n at least ceil(λm²) for which τ(n²+m²)
+    differs from twice the number of nonnegative integer solutions to
+    n²−4y(y+m)=x². For every fixed λ>0 and all positive m with prime factors
+    congruent to 1 modulo 4, the normalized count has a main term given by
+    explicit local weights. Lean proves an effective O_λ(m^(2/3)) bound on
+    the count error and convergence of the normalized error to zero.
+    For 1/24 ≤ λ < 1/20 the limits along powers of 13 and 5 differ by
+    sqrt(1−20λ)/10. The proof also gives a sharp discrepancy inequality
+    for arbitrary sets of residue classes in a finite interval.
   authors: ["Ranbaixin"]
   responsible_maintainers: ["Ranbaixin"]
   license: "Apache-2.0"
@@ -21,40 +18,62 @@ classification:
   arxiv: ["math.NT"]
   msc2020: ["11A25", "11E25"]
 sources:
+  - title: "Local factors for exceptional heights at a fixed positive cutoff"
+    type: "other"
+    relationship: "adapts"
+    authors: ["Ranbaixin"]
+    location: "https://github.com/Ranbaixin/mo-516332/blob/5d372fcc513ce274929d10d981555e074714c7fd/general-cutoffs.md"
+    note: >-
+      LocalFactor and ResidueCRT come from this supplement. Its paper
+      argument supplies the interval method and subsequence example.
+      This proof uses geometric overlap control and sharpens the
+      discrepancy of the terminal block.
   - title: "Exceptional heights in the divisor identity from MathOverflow 516332"
     type: "other"
     relationship: "adapts"
     authors: ["Ranbaixin"]
     location: "https://github.com/Ranbaixin/mo-516332/blob/e54e2b3fd69b2e589341c1750a662424e536644a/exceptional-heights.md"
-    note: "Equations (1) and (3) give the pointwise discrepancy and the earlier paper asymptotic. The one-tenth development uses the exact geometry of two offset families and sharpens the overlap estimate."
+    note: "The earlier note already gives the general asymptotic on paper in equation (3)."
   - title: "Number of divisors of n²+m² from number of solutions to n²−4y(y+m)=x²"
     type: "web discussion"
     relationship: "background"
-    location: "https://mathoverflow.net/questions/516332/number-of-divisors-of-n2-m2-from-number-of-solutions-to-n2-4yym-x2"
+    location: "https://mathoverflow.net/questions/516332"
     contributors:
       - name: "user600777"
         role: "problem proposer"
-    note: "Source of the original integer-pair count and upper-range conjecture."
+    note: "The original question concerns the strict upper range above floor(m²/2)."
   - title: "MathOverflow answer 516333"
     type: "web discussion"
     relationship: "background"
-    location: "https://mathoverflow.net/questions/516332/number-of-divisors-of-n2-m2-from-number-of-solutions-to-n2-4yym-x2/516333"
+    location: "https://mathoverflow.net/a/516333"
     contributors:
       - name: "that is"
         role: "author of the completing-the-square suggestion"
-    note: "Suggests the Gaussian-integer transformation used by the earlier proof."
+    note: "The suggestion uses Gaussian integers in the original divisor problem."
   - title: "Divisor Function, equation (53)"
     type: "other"
     relationship: "background"
     location: "https://mathworld.wolfram.com/DivisorFunction.html"
-    note: "Reports the earlier pointwise discrepancy identity."
+    note: "Records the pointwise discrepancy identity used in the earlier work."
 related_formalizations:
   - id: "PALOMAR-2026-12-12-000049"
     relationship: "builds-on"
-    location: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-12-000049&version=1"
-    note: "Version 1, source commit e54e2b3fd69b2e589341c1750a662424e536644a. Provides the exact discrepancy and finite estimates that this fixed-cutoff result builds on."
+    location: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000049&version=1"
+    note: >-
+      Version 1, e54e2b3fd69b2e589341c1750a662424e536644a, supplies the
+      discrepancy identity, integer family count, square bound and geometric overlap control.
+  - id: "PALOMAR-2026-12-19-000085"
+    relationship: "other"
+    location: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000085&version=1"
+    note: >-
+      Version 1, ffd0d66f2ddf180ddc6f059ee0880a80447f374a, has a sharper
+      subpower bound for the fixed cutoff ceil(m²/10). The proofs share the
+      original prerequisite modules. The new statements allow every fixed λ>0.
 status:
-  scope: "The nine compared theorems cover the one-tenth cutoff, including the separate m=1 case."
+  scope: >-
+    Exact period and family counts, real error estimates, the distinct
+    count asymptotic with an effective two-thirds exponent and two distinct
+    subsequential limits. The general subpower estimate is outside this scope.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -62,62 +81,69 @@ automation:
   methods:
     - method: "agent"
       framework: "OpenAI Codex"
-      models: ["gpt-6.3-astra", "gpt-6.2-sol"]
-      tool_setup: "Lean 4, pinned Mathlib, LeanChecker, Comparator, and exact integer regressions"
+      models: ["gpt-6.3-astra"]
+      tool_setup: "Lean 4.35.0, pinned Mathlib, Lake, LeanChecker, Comparator specifications and finite integer regressions"
   notes: >-
-    gpt-6.3-astra developed the mathematical derivation and Lean implementation
-    for the one-tenth result. gpt-6.2-sol performed independent replay, regression
-    checks, the exact statement adapter, and release packaging. The model roles
-    are based on the recorded runtime model names.
+    OpenAI Codex developed the additional Lean proofs and assisted with
+    mathematical derivation, checks and exposition. Earlier modules are
+    reused under the license of the cited predecessor repository.
 fidelity:
   divergences: >-
-    The original nonnegative integer-pair count is used without modification.
-    The selected result studies distinct failures from ceil(m²/10) onwards
-    under the original prime-factor restriction. The general cutoff asymptotic
-    is outside the compared claims.
+    The statements count the original nonnegative integer pairs and use
+    the original prime-factor condition. They extend the investigation to
+    failures from ceil(λm²) onwards. The geometric estimate yields a weaker
+    error exponent than the earlier modular argument on paper.
 review:
-  status: "agent-reviewed"
-  reviewers: ["OpenAI Codex (gpt-6.2-sol)"]
-  notes: >-
-    An independent replay checks the fixed-cutoff development and compares
-    the release declarations with the independent Challenge. The review
-    uses the pinned Lean toolchain and exact integer regressions.
+  status: "self-assessed"
+  notes: "The authoring checks are local. This manuscript has not been peer reviewed."
 alignment:
-  namespace: "Mo516332.OneTenth"
+  namespace: "Mo516332.General"
   statements:
-    - source: "The offset family in exact-tenth.md"
-      lean: "Mo516332.OneTenth.mem_offset_family"
-      module: "TenthSolution"
+    - source: "README, the local factor formula"
+      lean: "Mo516332.General.residue_count"
+      module: "Solution"
       status: "proved"
-    - source: "The failure set in exact-tenth.md"
-      lean: "Mo516332.OneTenth.exceptional_height_iff"
-      module: "TenthSolution"
+    - source: "README, the complete periods plus the residual block"
+      lean: "Mo516332.General.full_periods"
+      module: "Solution"
       status: "proved"
-    - source: "The number of distinct failure heights in exact-tenth.md"
-      lean: "Mo516332.OneTenth.exact_count"
-      module: "TenthSolution"
+    - source: "README, sharp interval discrepancy"
+      lean: "Mo516332.General.interval_error"
+      module: "Solution"
       status: "proved"
-    - source: "The additive inclusion-exclusion formula in exact-tenth.md"
-      lean: "Mo516332.OneTenth.inclusion_exclusion"
-      module: "TenthSolution"
+    - source: "README, counting a single family by its admissible interval"
+      lean: "Mo516332.General.family_interval"
+      module: "Solution"
       status: "proved"
-    - source: "The square-root family count in exact-tenth.md"
-      lean: "Mo516332.OneTenth.family_card"
-      module: "TenthSolution"
+    - source: "README, the full formula for a family at any nonnegative integer cutoff"
+      lean: "Mo516332.General.family_exact"
+      module: "Solution"
       status: "proved"
-    - source: "The divisor bound for overlaps in exact-tenth.md"
-      lean: "Mo516332.OneTenth.overlap_bound"
-      module: "TenthSolution"
+    - source: "README, the real estimate for the rounded length"
+      lean: "Mo516332.General.length_error"
+      module: "Solution"
       status: "proved"
-    - source: "The explicit error in exact-tenth.md"
-      lean: "Mo516332.OneTenth.explicit_error_bound"
-      module: "TenthSolution"
+    - source: "README, the individual family error"
+      lean: "Mo516332.General.family_error"
+      module: "Solution"
       status: "proved"
-    - source: "The uniform fixed-cutoff asymptotic in exact-tenth.md"
-      lean: "Mo516332.OneTenth.subpower_error"
-      module: "TenthSolution"
+    - source: "README, the multiplicity sum and its error budget"
+      lean: "Mo516332.General.family_sum_error"
+      module: "Solution"
       status: "proved"
-    - source: "The separate m=1 case in exact-tenth.md"
-      lean: "Mo516332.OneTenth.count_at_one"
-      module: "TenthSolution"
+    - source: "README, the distinct-height estimate with block parameter h"
+      lean: "Mo516332.General.distinct_error"
+      module: "Solution"
+      status: "proved"
+    - source: "README, the explicit cubed bound"
+      lean: "Mo516332.General.distinct_cube"
+      module: "Solution"
+      status: "proved"
+    - source: "README, convergence of the normalized error"
+      lean: "Mo516332.General.relative_error"
+      module: "Solution"
+      status: "proved"
+    - source: "README, the limits along the powers of 13 and 5"
+      lean: "Mo516332.General.two_limits"
+      module: "Solution"
       status: "proved"
